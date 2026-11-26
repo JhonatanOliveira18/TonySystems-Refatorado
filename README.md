@@ -1,149 +1,134 @@
-# 📺 TonySystems - Gestão de Assistência Técnica
+# 📺 TonySystems — Gestão de Assistência Técnica
 
-> **Projeto curricular desenvolvido no SENAC**
+**Sistema web para gerenciamento de uma assistência técnica de televisores**, desenvolvido como Projeto Integrador do curso Técnico em Desenvolvimento de Sistemas do **SENAC**.
 
-## 🎯 Objetivo do Software
-O **TonySystems** foi idealizado para modernizar o fluxo de trabalho de assistências técnicas especializadas no conserto de televisores. O sistema substitui registros manuais por uma plataforma digital que integra o controle de ordens de serviço, a gestão de peças em estoque e o fechamento financeiro, garantindo maior rastreabilidade e eficiência operacional.
+O TonySystems foi criado para organizar o atendimento de uma pequena oficina, desde o cadastro do cliente e da televisão até a conclusão da ordem de serviço. A aplicação reúne informações de clientes, aparelhos, materiais, estoque e pagamentos em uma interface simples e intuitiva.
 
+## 🎯 Objetivo
 
----
+Substituir controles manuais por um sistema que facilite a consulta dos atendimentos, o acompanhamento das ordens de serviço e o registro do consumo de materiais, mantendo a integridade dos dados e o histórico das manutenções.
 
+## ✨ Funcionalidades
 
-## 🛠️ Tecnologias Aplicadas
-O projeto utiliza tecnologias avançadas de persistência e mapeamento, focando em robustez e escalabilidade:
+- **Clientes:** cadastro, pesquisa, edição e exclusão, com validação de campos e prevenção de CPF duplicado.
+- **Televisões:** cadastro e edição de aparelhos vinculados aos respectivos clientes, com pesquisa do proprietário por nome ou CPF.
+- **Materiais:** cadastro, consulta, edição e exclusão de peças, com preço e quantidade em estoque.
+- **Ordens de serviço:** abertura vinculada ao cliente e à televisão, com data e descrição do problema relatado.
+- **Gerenciamento de OS:** consulta de detalhes, inclusão e remoção dos materiais utilizados e acompanhamento do status.
+- **Finalização:** cálculo do total dos materiais, registro da forma de pagamento e conclusão da ordem de serviço.
+- **Controle de estoque:** validação da disponibilidade e baixa dos materiais somente na finalização da OS.
+- **Integridade dos registros:** bloqueio de operações inválidas, como exclusão de cliente com televisão vinculada e nova finalização de uma OS concluída.
 
-* **Linguagem:** Java (JDK 17 ou superior)
-* **Interface Gráfica:** Java Swing (Biblioteca AWT/Swing)
-* **Gerenciador de Dependências:** Maven
-* **Banco de Dados:** MySQL
-* **ORM (Mapeamento Objeto-Relacional):** **JPA (Java Persistence API) & Hibernate**
-* **Conectividade:** JDBC (Java Database Connectivity)
-* **Padrão de Arquitetura:** DAO (Data Access Object)
+## 🛠️ Tecnologias utilizadas
 
+| Área | Tecnologias |
+| --- | --- |
+| Back-end | **Java 21**, **Spring Boot 3.5.16**, Spring Web (MVC/REST) |
+| Persistência | Spring Data JPA, Hibernate ORM, JDBC / MySQL Connector/J |
+| Banco de dados | MySQL |
+| Front-end | HTML5, CSS3, JavaScript, Fetch API e SVG |
+| Build e dependências | Apache Maven |
+| Testes | JUnit 4 e 5, Spring Boot Test, MockMvc e H2 em memória |
+| Desenvolvimento e versionamento | Apache NetBeans, Git, GitHub e GitHub Issues |
+| Planejamento de interfaces | Figma |
 
----
+A interface utiliza **HTML, CSS e JavaScript sem framework front-end**. O navegador se comunica com os endpoints REST do Spring Boot, e os dados são persistidos no MySQL por meio de JPA/Hibernate.
 
+## 🏗️ Arquitetura
 
-## 🏗️ Arquitetura do Projeto
-
-O projeto foi estruturado seguindo o padrão DAO (Data Access Object), separando as responsabilidades em camadas para facilitar manutenção e escalabilidade.
+A aplicação está organizada em camadas para separar as responsabilidades:
 
 ```text
-tonysystems/
-├── dao/
-│   └── Operações de acesso ao banco de dados
-├── gui/
-│   └── Interfaces gráficas Swing
-├── model/
-│   └── Entidades JPA / Classes de modelo
-└── util/
-    └── Classes auxiliares
+src/
+├── main/
+│   ├── java/
+│   │   ├── br/com/tonysystems/web/
+│   │   │   ├── controller/
+│   │   │   ├── model/
+│   │   │   ├── regra/
+│   │   │   ├── repository/
+│   │   │   └── service/
+│   │   └── tonysystems/service/
+│   └── resources/
+│       ├── application.properties
+│       └── static/
+│           ├── index.html
+│           ├── css/
+│           ├── js/
+│           └── icons/
+└── test/java/
 ```
 
----
+**Fluxo de comunicação:** navegador → API REST → serviços e regras de negócio → repositórios JPA → MySQL.
 
+## 🔄 Fluxo principal
 
-## ✨ Funcionalidades do Sistema (Requisitos)
-O sistema foi projetado para atender aos seguintes requisitos funcionais:
+1. Cadastrar o cliente.
+2. Vincular uma televisão ao cliente.
+3. Cadastrar os materiais disponíveis na oficina.
+4. Abrir a ordem de serviço e registrar o defeito relatado.
+5. Consultar ou gerenciar a OS, adicionando os materiais utilizados.
+6. Selecionar a forma de pagamento e finalizar a OS.
+7. Atualizar o estoque e manter a ordem concluída disponível para consulta.
 
-* **Cadastro de Clientes:** Registro e consulta de dados para contato e faturamento.
-* **Inventário de Materiais:** Cadastro de componentes técnicos (capacitores, placas, resistores) com controle de preço unitário.
-* **Gestão de Ordens de Serviço (OS):** Abertura de chamados vinculados a clientes e aparelhos específicos.
-* **Baixa Automatizada de Estoque:** Validação de disponibilidade e subtração automática de peças do inventário no ato da finalização do serviço via JPA.
-* **Módulo Financeiro:** Cálculo automático do valor total da manutenção e registro da forma de pagamento (Pix, Cartão ou Dinheiro).
-* **Histórico de Manutenção:** Registro detalhado de quais materiais foram aplicados em cada televisor.
+## 🗄️ Modelo de dados
 
+As principais entidades persistidas são **Cliente**, **Televisao**, **Material**, **Manutencao**, **UsoMaterial** e **Pagamento**.
 
----
+- Um cliente pode ter várias televisões e ordens de serviço.
+- Uma televisão pode estar associada a várias ordens de serviço ao longo do tempo.
+- Uma OS pode registrar vários materiais utilizados, com quantidade e preço registrado em cada item (`UsoMaterial`).
+- Uma OS pode ter um pagamento associado à sua finalização.
 
+## 🚀 Como executar
 
-## 🔄 Fluxo Principal do Sistema
+**Pré-requisitos:** JDK 21, MySQL Server e Maven (ou Maven integrado ao Apache NetBeans).
 
+**1. Clone o repositório:**
 
-1. Cadastro do cliente
-2. Cadastro da televisão
-3. Abertura da ordem de serviço
-4. Adição dos materiais utilizados
-5. Registro do pagamento
-6. Finalização da manutenção
-7. Atualização automática do estoque
+```bash
+git clone https://github.com/JhonatanOliveira18/TonySystems-Web.git
+cd TonySystems-Web
+```
 
+**2. Crie o banco de dados no MySQL:**
 
----
+```sql
+CREATE DATABASE IF NOT EXISTS tonysystems_web
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
 
+**3. Configure as variáveis de ambiente** `DB_USER` e `DB_PASSWORD` com suas credenciais locais do MySQL. Se necessário, configure também `DB_URL` (o valor padrão aponta para `localhost:3306/tonysystems_web`). **Não publique senhas no GitHub.**
 
-## 🧠 Conceitos Aplicados
+**4. Execute a aplicação:**
 
+```bash
+mvn spring-boot:run
+```
 
-- Programação Orientada a Objetos (POO)
-- DAO Pattern
-- JPA/Hibernate
-- Relacionamentos OneToOne, OneToMany e ManyToMany
-- Collections Framework (HashMap)
-- Persistência de Dados
-- Tratamento de Exceções
-- Maven
+**5. Acesse no navegador:** http://localhost:8080
 
+O Hibernate está configurado com `spring.jpa.hibernate.ddl-auto=update` para atualizar o esquema conforme as entidades do projeto. Para iniciar pelo NetBeans, abra a pasta como projeto Maven e execute o goal `spring-boot:run`.
 
----
+## ✅ Testes
 
+O projeto inclui testes de validação de regras de negócio e de integração da API com **Spring Boot Test e MockMvc**, utilizando **H2 em memória** para a execução automatizada.
 
-## 🗄️ Modelo de Banco de Dados
+```bash
+mvn clean test
+```
 
+Durante a validação da Etapa 9, foram executados **6 testes automatizados com sucesso**, além de testes funcionais da interface com MySQL, incluindo cadastro, abertura e finalização de OS, validação de estoque e proteção contra CPF duplicado.
 
-O sistema foi modelado utilizando banco de dados relacional MySQL, com relacionamentos entre clientes, televisões, manutenções, materiais e pagamentos.
+O acompanhamento de correções foi registrado em [GitHub Issues](https://github.com/JhonatanOliveira18/TonySystems-Web/issues).
 
-![DER](docs/imagens/db_tonysystems.png)
+## 📚 Contexto acadêmico
 
-### Principais Relacionamentos
+O TonySystems foi desenvolvido de forma evolutiva ao longo do Projeto Integrador do **SENAC**, com refatoração de regras de negócio, testes automatizados, construção do front-end e integração final com Java Web e MySQL.
 
-- Cliente → Televisão (1:N)
-- Televisão → Manutenção (1:N)
-- Manutenção → Pagamento (1:1)
-- Manutenção → Material (N:N)
-- Destaque para entidade associativa (tb_uso_material) para resolver um relacionamento muitos-para-muitos.
+## 👨‍💻 Desenvolvimento
 
+**Jhonatan Oliveira**
 
----
-
-
-## 📸 Imagens do Sistema
-
-### Tela Principal
-
-![Tela Principal](docs/imagens/telainicial.png)
-
-### Cadastro Clientes
-
-![Cadastro de Clientes](docs/imagens/clientescad.png)
-
-### Abertura Ordem de Serviço
-
-![Ordem de Serviço](docs/imagens/os.png)
-
-
----
-
-
-## 📊 Status do Projeto
-🚀 **Em Desenvolvimento**
-
-* **Fases concluídas:** Modelagem de Banco de Dados, Implementação do JPA/Hibernate, CRUDs básicos, Lógica de agrupamento de consumo (`HashMap`).
-
-
----
-
-## 👥 Time de Desenvolvedores
-* **Jhonatan Oliveira** 
-
----
-
-## 💡 Como executar o projeto
-
-1.  **Clone o repositório:**
-    ```bash
-    git clone [https://github.com/seu-usuario/tonysystems.git](https://github.com/seu-usuario/tonysystems.git)
-    ```
-2.  **Importe o projeto** na sua IDE (NetBeans/IntelliJ) como um projeto **Maven**.
-3.  **Configure o `persistence.xml`:** Ajuste as credenciais do seu MySQL no arquivo de configuração do JPA.
-4.  **Execute o projeto:** O Hibernate cuidará da criação/validação das tabelas conforme a configuração do seu `persistence.xml`.
+**Repositório:** [github.com/JhonatanOliveira18/TonySystems-Web](https://github.com/JhonatanOliveira18/TonySystems-Web)
